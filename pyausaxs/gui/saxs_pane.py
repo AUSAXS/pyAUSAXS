@@ -41,7 +41,7 @@ class SaxsFitterPane(FitterPane):
             filetypes=[("Structure", "*.pdb *.ent *.cif *.xyz")],
         )
         self.output_field = FileField(parent, "Output folder", validator=lambda _p: True, directory=True)
-        self.output_field.set("output/saxs_fitter")
+        self.output_field.set("output/saxs")
 
         self.structure_field.pack(fill="x")
         self.saxs_field.pack(fill="x", pady=(6, 0))
