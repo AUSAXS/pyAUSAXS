@@ -505,6 +505,7 @@ class Molecule(BackendObject):
         Vector-Jacobian product of debye_raw(q_vals) with respect to the atomic coordinates, for point scatterers only (no form factors). 
         Given v = dL/dI at q_vals, returns dL/dr as an (n_atoms, 3) array, in the order of atoms(). 
         This is the derivative of the exact Debye sum, not of its binned approximation.
+        The sum is over the atoms alone, while debye_raw includes the waters: call clear_hydration() first for a matching pair.
         """
         q, v = _as_numpy_f64_arrays(q_vals, v)
         _check_similar_length(q, v, msg="q_vals and v must have the same length")
