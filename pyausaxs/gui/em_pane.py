@@ -37,7 +37,7 @@ class EmFitterPane(FitterPane):
             filetypes=[("EM map", "*.map *.ccp4 *.mrc *.rec")],
         )
         self.output_field = FileField(parent, "Output folder", validator=lambda _p: True, directory=True)
-        self.output_field.set("output/em_fitter")
+        self.output_field.set("output/em")
 
         self.map_field.pack(fill="x")
         self.saxs_field.pack(fill="x", pady=(6, 0))
