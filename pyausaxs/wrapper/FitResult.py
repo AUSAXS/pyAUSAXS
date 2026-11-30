@@ -100,9 +100,9 @@ class FitResult(BackendObject):
 
         n = n_pars.value
         self._fit_info["pars"]      = _ptr_to_str_list(pars_ptr, n)
-        self._fit_info["pvals"]     = _ptr_to_array(pvals_ptr, n)
-        self._fit_info["perr_min"]  = _ptr_to_array(perr_min_ptr, n)
-        self._fit_info["perr_max"]  = _ptr_to_array(perr_max_ptr, n)
+        self._fit_info["pvals"]     = _ptr_to_array(pvals_ptr, n).tolist()
+        self._fit_info["perr_min"]  = _ptr_to_array(perr_min_ptr, n).tolist()
+        self._fit_info["perr_max"]  = _ptr_to_array(perr_max_ptr, n).tolist()
         self._fit_info["chi2"]      = chi2.value
         self._fit_info["dof"]       = dof.value
         ausaxs.deallocate(data_id)
@@ -170,7 +170,8 @@ class FitResult(BackendObject):
         I_err = self._fit_curves[2]
         I_model = self._fit_curves[3]
 
-        fig, ax = plt.subplots(2, 1, figsize=(10, 6), sharex=True, gridspec_kw={'height_ratios': [3, 1], 'hspace': 0.05})
+        fig, ax = plt.subplots(2, 1, figsize=(10, 6), sharex=True, gridspec_kw={'height_ratios': [3, 1]}, layout="constrained")
+        fig.get_layout_engine().set(hspace=0)
         ax[0].errorbar(q, I_data, yerr=I_err, fmt='ko', markersize=4)
         ax[0].plot(q, I_model, '-', label=f'$\\chi^2_r = {self.chi2r():.2f}$', color='red', lw=2, zorder=10)
         ax[0].set_xscale('log')
@@ -185,5 +186,4 @@ class FitResult(BackendObject):
         ax[1].set_xlabel('q [$\\AA^{-1}$]')
         ax[1].set_ylabel('Residuals')
 
-        plt.tight_layout()
         return fig
