@@ -61,7 +61,6 @@ def main(argv=None):
         case "gui":
             if not _extra_available("gui"):
                 return _extra_missing_error("gui")
-            print("Warning: The Python GUI is highly experimental. Use at your own risk.", file=sys.stderr)
             from .gui.gui import main as gui_main
             return gui_main(argv[1:])
         case "plot":

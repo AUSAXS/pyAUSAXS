@@ -31,7 +31,7 @@ from .widgets import ConsolePane, FileField, RigidbodyHighlighter, Tooltip, enab
 
 
 class RigidbodyPane(ttk.Frame):
-    """[Experimental] Rigid-body refinement driven by an AUSAXS sequencer script.
+    """Rigid-body refinement driven by an AUSAXS sequencer script.
 
     Mirrors the SasView rigid-body refinement workflow: a script editor with helpers to fill in the load block from
     chosen files, plus Validate and Run actions that stream the backend's output into a log and plot the resulting fit."""
