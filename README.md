@@ -44,8 +44,8 @@ pyAUSAXS needs Python 3.10 or newer, and comes with prebuilt libraries for Linux
 ```bash
 python -m pip install pyausaxs
 ```
-Install `pyausaxs[plots]` to also get matplotlib, or `pyausaxs[all]` for the graphical interface as well. The `ausaxs`
-[command-line tools](https://ausaxs.github.io/documentation/) are installed with it. If the installation fails, see the
+Install `pyausaxs[all]` for the complete package, with the plotting tools and the graphical interface. The `ausaxs`
+[command-line tools](https://ausaxs.github.io/documentation/) are installed either way. If the installation fails, see the
 [troubleshooting](https://ausaxs.github.io/getting-started/troubleshooting/) page.
 
 # Example
