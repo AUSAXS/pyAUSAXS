@@ -1,37 +1,79 @@
-![title_light](../media/title_dark.png?raw=true#gh-light-mode-only)
-![title_dark](../media/title_light.png?raw=true#gh-dark-mode-only)
+<h1 align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AUSAXS/pyAUSAXS/media/title-dark.svg">
+  <img alt="pyAUSAXS" src="https://raw.githubusercontent.com/AUSAXS/pyAUSAXS/media/title-light.svg" width="81%">
+</picture>
+</h1>
 
-[![pip install](https://img.shields.io/badge/pip%20install-pyausaxs-blue)](#installation)
-[![Python version](https://img.shields.io/badge/python-%3E%3D3.9-blue)](https://python.org/downloads)
-[![PyPI - Version](https://img.shields.io/pypi/v/pyausaxs)](https://pypi.org/project/pyausaxs)
-[![PyPI - Downloads](https://img.shields.io/pypi/dm/pyausaxs)](https://pypistats.org/packages/pyausaxs)
+[![PyPI](https://img.shields.io/pypi/v/pyausaxs)](https://pypi.org/project/pyausaxs/)
+[![Python](https://img.shields.io/badge/python-%E2%89%A53.10-blue)](https://python.org/downloads)
+[![downloads](https://img.shields.io/pypi/dm/pyausaxs)](https://pypistats.org/packages/pyausaxs)
+[![license](https://img.shields.io/github/license/AUSAXS/pyAUSAXS)](https://github.com/AUSAXS/pyAUSAXS/blob/master/LICENSE)
 
-Welcome to `pyAUSAXS`, the perhaps fastest Python tool for evaluating the scattering intensity of biological samples and crystals. 
-`pyAUSAXS` is a Python wrapper around [`AUSAXS`](https://github.com/AUSAXS/AUSAXS), the high-performance C++ backend, offering easy
-access to most of its features. 
+<div align="center">
+<a href="https://ausaxs.github.io/playground/notebook/"><img align="top" alt="Try it in your browser" src="https://raw.githubusercontent.com/AUSAXS/pyAUSAXS/media/btn_playground-auto.svg" width="100%"></a>
+</div>
+<div align="center">
+<a href="https://ausaxs.github.io/why-ausaxs/"><img align="top" alt="Why AUSAXS" src="https://raw.githubusercontent.com/AUSAXS/AUSAXS/media/btn_why-auto.svg" width="33%"></a><a href="https://ausaxs.github.io/pyausaxs/first-steps/"><img align="top" alt="Getting started" src="https://raw.githubusercontent.com/AUSAXS/AUSAXS/media/btn_start-auto.svg" width="33%"></a><a href="https://ausaxs.github.io/pyausaxs/"><img align="top" alt="Docs" src="https://raw.githubusercontent.com/AUSAXS/AUSAXS/media/btn_docs-auto.svg" width="33%"></a>
+</div>
+<br>
 
-## Who is this for?
-`pyAUSAXS` offers highly efficient calculation of the expected scattering intensity of your structures. These calculations include
-form factors, and hydration shell & excluded volume modeling. Calculations without these solvent effects are also possible, if only
-the pure Debye calculation is of interest. For a full overview of how it works, see the `AUSAXS` article:
-[10.1107/S160057672500562X](https://doi.org/10.1107/S160057672500562X).
+**pyAUSAXS** is the Python package of [AUSAXS](https://github.com/AUSAXS/AUSAXS), a fast small-angle scattering calculator. It predicts
+SAXS and SANS profiles of proteins and other biomolecules, fits them to experimental data, and returns every result as a NumPy array.
+It runs the same C++ engine as the AUSAXS command-line program, on Linux, macOS and Windows.
 
-## Installation
-To install, simply run:
+**Try it without installing anything:** the [AUSAXS playground](https://ausaxs.github.io/playground/notebook/) runs pyAUSAXS in your
+browser, on the example files or on your own structures and data. Nothing leaves your computer.
+
+# Features
+- **[SAXS profiles](https://ausaxs.github.io/pyausaxs/scattering-profiles/)** of PDB, mmCIF and XYZ structures, with explicit hydration
+  shell and excluded volume, or as a pure Debye sum
+- **[SAXS fitting](https://ausaxs.github.io/pyausaxs/fitting/)** to experimental data, or AUSAXS inside your own fit
+- **[SANS profiles](https://ausaxs.github.io/applications/sans/)** in any H₂O/D₂O mixture
+- **[MD trajectories](https://ausaxs.github.io/pyausaxs/trajectories/)** and ensembles, frame by frame
+- **[Gradients](https://ausaxs.github.io/pyausaxs/gradients/)** of the Debye equation with respect to the atomic coordinates, for
+  refinement and machine learning
+- **[Debye scattering](https://ausaxs.github.io/pyausaxs/shapes/)** of geometric shapes, and of
+  [crystals and nanoparticles](https://ausaxs.github.io/applications/crystals/)
+
+AUSAXS is the fastest SAS program available: hundreds of thousands of atoms in seconds on the CPU. See the
+[benchmarks](https://ausaxs.github.io/why-ausaxs/#speed).
+
+# Installation
+pyAUSAXS needs Python 3.10 or newer, and comes with prebuilt libraries for Linux, macOS and Windows:
 ```bash
-pip install pyausaxs
+python -m pip install pyausaxs
 ```
-and you are good to go!
+Install `pyausaxs[all]` for the complete package, with the plotting tools and the graphical interface. The `ausaxs`
+[command-line tools](https://ausaxs.github.io/documentation/) are installed either way. If the installation fails, see the
+[troubleshooting](https://ausaxs.github.io/getting-started/troubleshooting/) page.
 
-## Usage
-Proper documentation is currently being written. For now, please refer to the runnable examples [here](https://github.com/AUSAXS/pyAUSAXS/tree/master/examples).
+# Example
+Fit a structure of hen egg-white lysozyme to a SAXS measurement of it:
+```python
+import pyausaxs as ausaxs
+import matplotlib.pyplot as plt
 
-## Contributing
-Are you encountering problems, have feedback or suggestions, or are you considering contributing to the project? Please check out the [contributor guidelines](CONTRIBUTING.md).
+mol = ausaxs.create_molecule("2epe.pdb")
+mol.hydrate()                      # place a hydration shell around it
+q, I = mol.debye()                 # the SAXS profile, as two NumPy arrays
+fit = mol.fit("2epe.dat")          # fit it to the measurement
+fit.plot()                         # the data, the fitted profile and the residuals
+plt.show()
+```
+The [playground](https://ausaxs.github.io/playground/notebook/) opens with a similar example, with both files already loaded, so you
+can run it in your browser.
 
-## Citation
-If you use `pyAUSAXS` in published work, please cite the following paper:
-Small-angle X-ray scattering profile calculation for high-resolution models of biomacromolecules  
-(doi: [10.1107/S160057672500562X](https://doi.org/10.1107/S160057672500562X))
+# Contributing
+Encountering problems, have feedback or suggestions, or considering contributing? Please check out the
+[contributor guidelines](https://github.com/AUSAXS/pyAUSAXS/blob/master/CONTRIBUTING.md).
 
-*This project is licenced under the GNU Lesser General Public Licence v3.0.*
+# References
+- [Small-angle X-ray scattering profile calculation for high-resolution models of biomacromolecules](https://doi.org/10.1107/S160057672500562X)  
+(_J. Appl. Cryst._ 2025)
+- [Validation of electron-microscopy maps using solution small-angle X-ray scattering](https://doi.org/10.1107/S2059798324005497)  
+(_Acta Cryst. D_ 2024)
+- [Small-angle solution scattering: from fundamental theory to practical approximations](https://doi.org/10.1088/1361-6633/aead1d)  
+(_Rep. Prog. Phys._ 2026)
+
+_This project is licenced under the GNU Lesser General Public Licence v3.0. Supported by grants DFF 1026-00209B and DFG HU 1971/3-2._
