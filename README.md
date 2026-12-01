@@ -49,8 +49,7 @@ Install `pyausaxs[plots]` to also get matplotlib, or `pyausaxs[all]` for the gra
 [troubleshooting](https://ausaxs.github.io/getting-started/troubleshooting/) page.
 
 # Example
-Fit hen egg-white lysozyme, [2epe.pdb](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/2epe.pdb), to a SAXS
-measurement of it, [2epe.dat](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/2epe.dat):
+Fit a structure of hen egg-white lysozyme to a SAXS measurement of it:
 ```python
 import pyausaxs as ausaxs
 import matplotlib.pyplot as plt
@@ -62,7 +61,9 @@ fit = mol.fit("2epe.dat")          # fit it to the measurement
 fit.plot()                         # the data, the fitted profile and the residuals
 plt.show()
 ```
-The [first steps](https://ausaxs.github.io/pyausaxs/first-steps/) guide goes through it in detail. Every function and setting is listed in
+The [playground](https://ausaxs.github.io/playground/notebook/) opens with a similar example, with both files already loaded, so you
+can run it in your browser. The [first steps](https://ausaxs.github.io/pyausaxs/first-steps/) guide goes through it in detail. Every
+function and setting is listed in
 the [API reference](https://ausaxs.github.io/pyausaxs/reference/), and the [examples](https://github.com/AUSAXS/pyAUSAXS/tree/master/examples)
 folder has complete, runnable scripts.
 
