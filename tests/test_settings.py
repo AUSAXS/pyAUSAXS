@@ -1,4 +1,5 @@
 from pathlib import Path
+import pytest
 import pyausaxs as ausaxs
 from pyausaxs.wrapper.Models import ExvModel, ExvTable
 
@@ -31,10 +32,15 @@ def test_settings():
     ausaxs.settings.molecule(
         throw_on_unknown_atom=False,
         implicit_hydrogens=True,
-        use_occupancy=True,
         exv_table=ExvTable.traube,
     )
     ausaxs.settings.exv(exv_model=ExvModel.simple)
+
+
+def test_removed_setting_warns():
+    # use_occupancy was removed from the backend; passing it only warns
+    with pytest.warns(DeprecationWarning, match="use_occupancy"):
+        ausaxs.settings.molecule(use_occupancy=True)
 
 
 def test_settings_persistence():
