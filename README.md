@@ -62,9 +62,7 @@ fit.plot()                         # the data, the fitted profile and the residu
 plt.show()
 ```
 The [playground](https://ausaxs.github.io/playground/notebook/) opens with a similar example, with both files already loaded, so you
-can run it in your browser. The [first steps](https://ausaxs.github.io/pyausaxs/first-steps/) guide goes through it in detail. Every
-function and setting is listed in the [API reference](https://ausaxs.github.io/pyausaxs/reference/), and the
-[examples](https://github.com/AUSAXS/pyAUSAXS/tree/master/examples) folder has complete, runnable scripts.
+can run it in your browser.
 
 # Contributing
 Encountering problems, have feedback or suggestions, or considering contributing? Please check out the
