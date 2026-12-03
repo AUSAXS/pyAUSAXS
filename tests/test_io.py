@@ -61,7 +61,7 @@ def test_read_ciffile():
     serial, name, altloc, resname, chain_id, resseq, icode, x, y, z, occupancy, tempFactor, element, charge = pdb.data()
     assert serial[0] == 1,                                  "serial number mismatch"
     assert name[0].strip() == "N",                          "atom name mismatch"
-    assert altloc[0].strip() == ".",                        "altLoc mismatch"
+    assert altloc[0].strip() == "",                         "altLoc mismatch" # the "." placeholder is read as empty
     assert resname[0].strip() == "LYS",                     "resName mismatch"
     assert chain_id[0].strip() == "A",                      "chainID mismatch"
     assert resseq[0] == 1,                                  "resSeq mismatch"
