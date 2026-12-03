@@ -229,7 +229,6 @@ class settings:
         param unit: Unit of q values, either inverse "A" or "nm".
         param weighted_bins: Whether to use weighted bins.
         param bin_width: Width of each histogram bin.
-        param bin_count: Deprecated and ignored; the bin count is now deduced from the structure being calculated.
         """
         if qmin is not None:
             settings.set("qmin", str(qmin))
@@ -255,7 +254,6 @@ class settings:
         Settings related to molecule handling. 
         param throw_on_unknown_atom: Whether to throw an error when an unknown atom type is encountered.
         param implicit_hydrogens: Whether to add implicit hydrogens to the molecule. 
-        param use_occupancy: Deprecated, has no effect.
         param exv_table: The excluded volume table to use.
         """
         if throw_on_unknown_atom is not None:
