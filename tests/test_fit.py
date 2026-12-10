@@ -129,3 +129,19 @@ def test_fit_datafile_from_arrays():
     # a constant offset in I is absorbed by the fitted background, even where it drives I negative
     shifted = ausaxs.create_datafile(q, I - 2*I.min(), Ierr)
     assert mol.fit(shifted).chi2() == pytest.approx(fit_file.chi2(), rel=1e-6)
+
+
+def test_fit_records_probe():
+    ausaxs.settings.reset()
+    ausaxs.settings.scattering(radiation="neutron")
+    ausaxs.settings.neutron(d2o_fraction=0.42)
+    data = ausaxs.read_data("tests/files/2epe.dat")
+    mol = ausaxs.create_molecule("tests/files/2epe.pdb")
+    fit_result = mol.fit(data)
+    ausaxs.settings.reset() # the result keeps the probe it was fitted with
+
+    probe = fit_result.probe()
+    assert probe["radiation"] == ausaxs.Radiation.neutron
+    assert probe["d2o_fraction"] == pytest.approx(0.42)
+    assert str(fit_result).startswith("FitResult(SANS, 42% D2O")
+    assert str(mol.fit(data)).startswith("FitResult(SAXS")

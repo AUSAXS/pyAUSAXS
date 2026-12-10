@@ -6,7 +6,7 @@ import pyausaxs as ausaxs
 def test_molecule():
     # first line of 2epe.pdb (ignoring header stuff):
     # ATOM      1  N   LYS A   1      -3.462  69.119  -8.662  1.00 19.81           N  
-    ausaxs.settings.molecule(implicit_hydrogens=False)
+    ausaxs.settings.molecule(hydrogens="none")
     mol1 = ausaxs.create_molecule("tests/files/2epe.pdb")
     x1, y1, z1, w1, ff1 = mol1.atoms()
     assert math.isclose(x1[0], -3.462, abs_tol=1e-6),   "x coordinate mismatch"
@@ -15,7 +15,7 @@ def test_molecule():
     assert ff1[0].strip() == "N",                       "form factor type mismatch"
 
     # check correct form factors with implicit hydrogens
-    ausaxs.settings.molecule(implicit_hydrogens=True)
+    ausaxs.settings.molecule(hydrogens="implicit")
     mol2 = ausaxs.create_molecule("tests/files/2epe.pdb")
     x2, y2, z2, w2, ff2 = mol2.atoms()
     assert math.isclose(x1[0], -3.462, abs_tol=1e-6),   "x coordinate mismatch"

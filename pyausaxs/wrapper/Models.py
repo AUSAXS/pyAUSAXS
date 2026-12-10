@@ -19,7 +19,7 @@ class ExvModel(enum):
     def validate(model: ExvModel | str) -> ExvModel:
         if not isinstance(model, ExvModel):
             try:
-                model = ExvModel(model)
+                model = ExvModel(str(model).lower())
             except ValueError:
                 raise ValueError(f"Invalid ExvModel: {model}. Valid models are: {[m.value for m in ExvModel]}")
         return model
@@ -39,7 +39,8 @@ class ExvTable(enum):
     @staticmethod
     def validate(table: ExvTable | str) -> ExvTable:
         if not isinstance(table, ExvTable):
-            match table.lower(): # match alternate names
+            table = table.lower()
+            match table: # match alternate names
                 case "voronoi": table = ExvTable.voronoi_implicit_H
                 case "mf": table = ExvTable.minimum_fluctutation_implicit_H
             try:
@@ -57,7 +58,7 @@ class WaterModel(enum):
     def validate(model: WaterModel | str) -> WaterModel:
         if not isinstance(model, WaterModel):
             try:
-                model = WaterModel(model)
+                model = WaterModel(str(model).lower())
             except ValueError:
                 raise ValueError(f"Invalid WaterModel: {model}. Valid models are: {[m.value for m in WaterModel]}")
         return model
@@ -67,3 +68,32 @@ class WeightedBins(enum):
     true = "true"
     false = "false"
     auto = "auto"
+
+class Radiation(enum):
+    """The probe of the scattering experiment."""
+    xray = "xray"
+    neutron = "neutron"
+
+    @staticmethod
+    def validate(radiation: Radiation | str) -> Radiation:
+        if not isinstance(radiation, Radiation):
+            try:
+                radiation = Radiation(str(radiation).lower().replace("-", ""))
+            except ValueError:
+                raise ValueError(f"Invalid Radiation: {radiation}. Valid values are: {[r.value for r in Radiation]}")
+        return radiation
+
+class Hydrogens(enum):
+    """The hydrogens a structure is read with."""
+    keep = "keep"         # the hydrogens of the structure file
+    implicit = "implicit" # implicit hydrogens on the atoms that carry them, in place of those of the file
+    none = "none"         # no hydrogens
+
+    @staticmethod
+    def validate(hydrogens: Hydrogens | str) -> Hydrogens:
+        if not isinstance(hydrogens, Hydrogens):
+            try:
+                hydrogens = Hydrogens(str(hydrogens).lower())
+            except ValueError:
+                raise ValueError(f"Invalid Hydrogens: {hydrogens}. Valid values are: {[h.value for h in Hydrogens]}")
+        return hydrogens

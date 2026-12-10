@@ -5,6 +5,23 @@
 ## Grouped options
 The most common options are set through a few functions. Each parameter is optional, and only the ones you pass are changed.
 
+### Probe
+```python
+ausaxs.settings.scattering(radiation=None)
+ausaxs.settings.xray(solvent_density=None)
+ausaxs.settings.neutron(solvent_density=None, d2o_fraction=None, exchange_efficiency=None)
+```
+`radiation` is the probe, `"xray"` or `"neutron"` (or a `Radiation`). It selects which of the `xray` and `neutron` settings are in effect.
+
+| Parameter | Description |
+|-----------|-------------|
+| `xray(solvent_density)` | The electron density of the bulk solvent in e/Å³. |
+| `neutron(solvent_density)` | The coherent scattering length density of the bulk solvent in fm/Å³. |
+| `neutron(d2o_fraction)` | The D₂O fraction of an H₂O/D₂O solvent, from 0 to 1. Sets `solvent_density` to that of the mixture, so pass only one of the two. The default solvent is pure D₂O. |
+| `neutron(exchange_efficiency)` | The fraction of the exchangeable implicit hydrogens (bound to N, O or S) that takes the isotope composition of the solvent, from 0 to 1. Explicit hydrogens are used as they are in the file. |
+
+`ausaxs.settings.d2o_fraction()` returns the D₂O fraction of the current neutron solvent. A [fit](fitting.md#fitresult) records the probe it was made with.
+
 ### Excluded volume
 ```python
 ausaxs.settings.exv(exv_model=ExvModel.simple)
@@ -43,13 +60,13 @@ ausaxs.settings.histogram(qmin=None, qmax=None, unit=None, weighted_bins=None, b
 
 ### Molecules
 ```python
-ausaxs.settings.molecule(throw_on_unknown_atom=None, implicit_hydrogens=None, exv_table=None)
+ausaxs.settings.molecule(throw_on_unknown_atom=None, hydrogens=None, exv_table=None)
 ```
 
 | Parameter | Description |
 |-----------|-------------|
 | `throw_on_unknown_atom` | Raise an error on an atom type AUSAXS does not know, instead of continuing. On by default. |
-| `implicit_hydrogens` | Add the scattering of missing hydrogens to the atoms that carry them. On by default. |
+| `hydrogens` | The hydrogens a structure is read with, as a `Hydrogens` or its name: `"keep"` those of the file, add `"implicit"` hydrogens to the atoms that carry them in place of those of the file (the default), or `"none"`. |
 | `exv_table` | The table of atomic volumes for the excluded volume, as an `ExvTable` or its name: `traube`, `voronoi_implicit_H`, `voronoi_explicit_H`, `minimum_fluctutation_implicit_H` (the default), `minimum_fluctutation_explicit_H` or `vdw`. `"voronoi"` and `"mf"` are short for the implicit-hydrogen versions. |
 
 ### Grid

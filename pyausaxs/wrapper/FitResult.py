@@ -1,5 +1,6 @@
 from .AUSAXS import AUSAXS, _check_error_code, _ptr_to_array, _ptr_to_str_list
 from .BackendObject import BackendObject
+from .settings import _current_probe, _describe_probe
 from pyausaxs.signatures import register
 from typing import Any, TYPE_CHECKING
 import ctypes as ct
@@ -43,6 +44,7 @@ class FitResult(BackendObject):
         self._set_id(id)
         self._fit_info: dict[str, Any] = {}
         self._fit_curves: list[np.ndarray] = []
+        self._probe = _current_probe()
 
     def _get_fit_curves(self) -> None:
         if self._fit_curves: return
@@ -134,6 +136,16 @@ class FitResult(BackendObject):
             )
         return params
 
+    def probe(self) -> dict[str, Any]:
+        """
+        The probe and solvent of the fit: "radiation" (a `Radiation`) and "solvent_density" (e/Å³ or fm/Å³),
+        and for neutrons also "d2o_fraction" and "exchange_efficiency".
+        """
+        return dict(self._probe)
+
+    def __str__(self) -> str:
+        return f"FitResult({_describe_probe(self._probe)}, chi2r = {self.chi2r():.3g})"
+
     def fit_curves(self) -> list[np.ndarray]:
         """Returns q, I_data, I_err, I_model arrays."""
         self._get_fit_curves()
@@ -177,6 +189,7 @@ class FitResult(BackendObject):
         ax[0].set_xscale('log')
         ax[0].set_yscale('log')
         ax[0].set_ylabel('Intensity')
+        ax[0].set_title(_describe_probe(self._probe))
         ax[0].legend()
 
         residuals = (I_data - I_model) / I_err
