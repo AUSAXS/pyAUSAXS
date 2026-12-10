@@ -1,7 +1,8 @@
 name: Build Pyodide wheel
 
 # Builds the pyausaxs wheel for Pyodide (Python in the browser, used by the website's embedded examples) around the
-# WebAssembly backend from the latest AUSAXS release, then runs the example scripts in Pyodide under Node.js.
+# WebAssembly backend from the latest AUSAXS release, then runs the example scripts and the Pyodide tests
+# (tests/pyodide/*.py) in Pyodide under Node.js.
 # The ABI below, the AUSAXS build-wasm.yml emsdk version, and the pyodide version in tests/pyodide/package.json
 # have to move together: pyemscripten_2026_0 is Pyodide 314.x (Python 3.14), built with Emscripten 5.0.3.
 
@@ -71,7 +72,7 @@ jobs:
         if: steps.lib.outputs.found == 'true'
         run: |
           npm install --prefix tests/pyodide --no-audit --no-fund
-          node tests/pyodide/run_in_pyodide.mjs dist/*.whl examples/*.py
+          node tests/pyodide/run_in_pyodide.mjs dist/*.whl examples/*.py tests/pyodide/*.py
 
       - uses: actions/upload-artifact@v4
         if: steps.lib.outputs.found == 'true'

@@ -1,4 +1,5 @@
 import ctypes as ct
+import sys
 from enum import Enum
 
 from pyausaxs.loader import resolve_lib
@@ -24,9 +25,13 @@ class AUSAXSLIB:
         signatures themselves are registered by the wrapper modules that use them.
 
         Whether the bundled library runs on this system is decided at install time by the wheel's platform tag.
+        In Pyodide, the backend has no libcurl, and downloads through the browser instead (see pyausaxs.browser).
         """
         try:
             self.functions = LazyLib(ct.CDLL(str(self.lib_path)))
+            if sys.platform == "emscripten":
+                from pyausaxs.browser import register_download_handler
+                register_download_handler(self.functions)
             self.state = self.STATE.READY
 
         except Exception as e:
