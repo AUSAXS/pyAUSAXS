@@ -53,7 +53,7 @@ def test_read_ciffile():
     assert math.isclose(coords[0][1], 0.269368*cell_a, abs_tol=1e-3), "Second atom x coordinate mismatch"
     assert math.isclose(coords[1][1], 0.346183*cell_b, abs_tol=1e-3), "Second atom y coordinate mismatch"
     assert math.isclose(coords[2][1], 0.422698*cell_c, abs_tol=1e-3), "Second atom z coordinate mismatch"
-    ausaxs.settings.molecule(implicit_hydrogens=True) # reading crystals disables implicit H for future tests
+    ausaxs.settings.molecule(hydrogens="implicit") # reading crystals disables implicit H for future tests
 
     # # first data line of 6LYZ.cif:
     # # ATOM   1    N N   . LYS A 1 1   ? 3.287   10.092 10.329 1.00 5.89  ? 1   LYS A N   1 

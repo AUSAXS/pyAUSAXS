@@ -30,6 +30,7 @@ The excluded volume model and the other options are chosen in the [settings](set
 | `fitted_curve()` | The fitted model at the q values of `data_curve()`. |
 | `fit_curves()` | `[q, I, Ierr, I_fit]` |
 | `residuals()` | The residuals $(I - I_\text{fit})/I_\text{err}$. |
+| `probe()` | The probe and solvent of the fit: `{"radiation", "solvent_density"}`, and for neutrons also `"d2o_fraction"` and `"exchange_efficiency"`. |
 | `plot()` | A matplotlib figure of the data with the fit, and the residuals below. Needs `pyausaxs[plots]`. |
 
 ## Manual fits

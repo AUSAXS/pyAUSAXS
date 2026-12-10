@@ -1,5 +1,5 @@
 from .AUSAXS import AUSAXS, _check_error_code, _ptr_to_array
-from .Models import ExvModel, ExvTable, WaterModel, WeightedBins
+from .Models import ExvModel, ExvTable, WaterModel, WeightedBins, Radiation, Hydrogens
 from pyausaxs.signatures import register
 import ctypes as ct
 import numpy as np
@@ -171,7 +171,46 @@ class settings:
             settings.set(name, value)
 
     @staticmethod
-    def exv(exv_model: ExvModel = ExvModel.simple):
+    def scattering(radiation: Radiation | str = None):
+        """
+        Settings related to the probe. Set them before creating the molecule.
+        param radiation: The probe, "xray" or "neutron". It selects which of the `xray` and `neutron` settings are in effect.
+        """
+        if radiation is not None:
+            settings.set("radiation", Radiation.validate(radiation).value)
+
+    @staticmethod
+    def xray(solvent_density: float = None):
+        """
+        Settings which only apply to X-rays. Set them before creating the molecule.
+        param solvent_density: The electron density of the bulk solvent in e/Å³.
+        """
+        if solvent_density is not None:
+            settings.set("xray_solvent_density", str(solvent_density))
+
+    @staticmethod
+    def neutron(
+        solvent_density: float = None,
+        d2o_fraction: float = None,
+        exchange_efficiency: float = None,
+    ):
+        """
+        Settings which only apply to neutrons. Set them before creating the molecule.
+        param solvent_density: The coherent scattering length density of the bulk solvent in fm/Å³.
+        param d2o_fraction: The D2O fraction of an H2O/D2O solvent, from 0 to 1. Sets the solvent density to that of the mixture.
+        param exchange_efficiency: The fraction of the exchangeable implicit hydrogens (bound to N, O or S) that takes the isotope composition of the solvent, from 0 to 1.
+        """
+        if solvent_density is not None and d2o_fraction is not None:
+            raise TypeError("pass either solvent_density or d2o_fraction, not both")
+        if solvent_density is not None:
+            settings.set("neutron_solvent_density", str(solvent_density))
+        if d2o_fraction is not None:
+            settings.set("neutron_d2o_fraction", str(d2o_fraction))
+        if exchange_efficiency is not None:
+            settings.set("neutron_exchange_efficiency", str(exchange_efficiency))
+
+    @staticmethod
+    def exv(exv_model: ExvModel | str = ExvModel.simple):
         """Set the excluded volume model to use in calculations."""
         settings.set("exv_model", ExvModel.validate(exv_model).value)
 
@@ -246,19 +285,28 @@ class settings:
     @staticmethod
     def molecule(
         throw_on_unknown_atom: bool = None,
+        hydrogens: Hydrogens | str = None,
         implicit_hydrogens: bool = None,
         use_occupancy: bool = None,
-        exv_table: ExvTable = None,
+        exv_table: ExvTable | str = None,
     ):
         """
-        Settings related to molecule handling. 
+        Settings related to molecule handling. Set them before creating the molecule.
         param throw_on_unknown_atom: Whether to throw an error when an unknown atom type is encountered.
-        param implicit_hydrogens: Whether to add implicit hydrogens to the molecule. 
+        param hydrogens: The hydrogens a structure is read with: "explicit" for those of the file ("keep" also works), add "implicit" hydrogens in their place, or "none".
         param exv_table: The excluded volume table to use.
         """
         if throw_on_unknown_atom is not None:
             settings.set("allow_unknown_atoms", _b(not throw_on_unknown_atom))
+        if hydrogens is not None:
+            hydrogens = Hydrogens.validate(hydrogens)
+            settings.set("keep_hydrogens", _b(hydrogens == Hydrogens.explicit))
+            settings.set("implicit_hydrogens", _b(hydrogens == Hydrogens.implicit))
         if implicit_hydrogens is not None:
+            warnings.warn(
+                'the "implicit_hydrogens" parameter is deprecated: use hydrogens="implicit" or hydrogens="none" instead. It will be removed in a future release.',
+                DeprecationWarning, stacklevel=2
+            )
             settings.set("implicit_hydrogens", _b(implicit_hydrogens))
         if use_occupancy is not None:
             _warn_deprecated("use_occupancy")
@@ -287,3 +335,21 @@ class settings:
             settings.set("warnings", _b(warnings))
         if threads is not None:
             settings.set("threads", str(threads))
+
+def _current_probe() -> dict[str, Any]:
+    """The probe and solvent of the current settings."""
+    radiation = Radiation.validate(settings.get("radiation"))
+    if radiation == Radiation.xray:
+        return {"radiation": radiation, "solvent_density": settings.get("xray_solvent_density")}
+    return {
+        "radiation": radiation,
+        "solvent_density": settings.get("neutron_solvent_density"),
+        "d2o_fraction": settings.get("neutron_d2o_fraction"),
+        "exchange_efficiency": settings.get("neutron_exchange_efficiency"),
+    }
+
+def _describe_probe(probe: dict[str, Any]) -> str:
+    """A short description of a probe returned by _current_probe, e.g. "SANS, 42% D2O"."""
+    if probe["radiation"] == Radiation.xray:
+        return "SAXS"
+    return f"SANS, {100*probe['d2o_fraction']:.0f}% D2O"
