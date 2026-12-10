@@ -52,20 +52,6 @@ register({
         ],
         ct.c_int                                 # return temp res id
     ),
-    "set_neutron_d2o_fraction": (
-        [
-            ct.c_double,         # D2O fraction
-            ct.POINTER(ct.c_int) # status (0 = success)
-        ],
-        None
-    ),
-    "get_neutron_d2o_fraction": (
-        [
-            ct.POINTER(ct.c_double), # D2O fraction (output)
-            ct.POINTER(ct.c_int)     # status (0 = success)
-        ],
-        None
-    ),
 })
 
 def _type_cast(value: str, type: str):
@@ -219,20 +205,9 @@ class settings:
         if solvent_density is not None:
             settings.set("neutron_solvent_density", str(solvent_density))
         if d2o_fraction is not None:
-            status = ct.c_int()
-            AUSAXS().lib().functions.set_neutron_d2o_fraction(float(d2o_fraction), ct.byref(status))
-            _check_error_code(status, "set_neutron_d2o_fraction")
+            settings.set("neutron_d2o_fraction", str(d2o_fraction))
         if exchange_efficiency is not None:
             settings.set("neutron_exchange_efficiency", str(exchange_efficiency))
-
-    @staticmethod
-    def d2o_fraction() -> float:
-        """The D2O fraction of the H2O/D2O mixture with the current neutron solvent density. It lies outside [0, 1] if no such mixture exists."""
-        d2o_fraction = ct.c_double()
-        status = ct.c_int()
-        AUSAXS().lib().functions.get_neutron_d2o_fraction(ct.byref(d2o_fraction), ct.byref(status))
-        _check_error_code(status, "get_neutron_d2o_fraction")
-        return d2o_fraction.value
 
     @staticmethod
     def exv(exv_model: ExvModel | str = ExvModel.simple):
@@ -369,7 +344,7 @@ def _current_probe() -> dict[str, Any]:
     return {
         "radiation": radiation,
         "solvent_density": settings.get("neutron_solvent_density"),
-        "d2o_fraction": settings.d2o_fraction(),
+        "d2o_fraction": settings.get("neutron_d2o_fraction"),
         "exchange_efficiency": settings.get("neutron_exchange_efficiency"),
     }
 

@@ -20,7 +20,7 @@ ausaxs.settings.neutron(solvent_density=None, d2o_fraction=None, exchange_effici
 | `neutron(d2o_fraction)` | The D₂O fraction of an H₂O/D₂O solvent, from 0 to 1. Sets `solvent_density` to that of the mixture, so pass only one of the two. The default solvent is pure D₂O. |
 | `neutron(exchange_efficiency)` | The fraction of the exchangeable implicit hydrogens (bound to N, O or S) that takes the isotope composition of the solvent, from 0 to 1. Explicit hydrogens are used as they are in the file. |
 
-`ausaxs.settings.d2o_fraction()` returns the D₂O fraction of the current neutron solvent. A [fit](fitting.md#fitresult) records the probe it was made with.
+`ausaxs.settings.get("neutron_d2o_fraction")` returns the D₂O fraction of the current neutron solvent. A [fit](fitting.md#fitresult) records the probe it was made with.
 
 ### Excluded volume
 ```python

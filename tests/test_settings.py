@@ -97,10 +97,10 @@ def test_neutron_solvent(default_settings):
     ausaxs.settings.neutron(d2o_fraction=0.42, exchange_efficiency=0.9)
     assert ausaxs.settings.get("neutron_solvent_density") == pytest.approx(0.58*h2o + 0.42*d2o)
     assert ausaxs.settings.get("neutron_exchange_efficiency") == pytest.approx(0.9)
-    assert ausaxs.settings.d2o_fraction() == pytest.approx(0.42)
+    assert ausaxs.settings.get("neutron_d2o_fraction") == pytest.approx(0.42)
 
     ausaxs.settings.neutron(solvent_density=0.5*(h2o + d2o))
-    assert ausaxs.settings.d2o_fraction() == pytest.approx(0.5)
+    assert ausaxs.settings.get("neutron_d2o_fraction") == pytest.approx(0.5)
 
     with pytest.raises(TypeError):
         ausaxs.settings.neutron(solvent_density=0.1, d2o_fraction=0.5)
