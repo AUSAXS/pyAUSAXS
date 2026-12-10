@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 # Author: Kristian Lytje
 
-import math
 import re
 import tkinter as tk
 import tkinter.font as tkfont
@@ -379,41 +378,29 @@ class Tooltip:
 
 
 class RangeSlider(ttk.Frame):
-    """A double-ended slider with linked min/max entry boxes.
-
-    Supports linear and logarithmic scales. Values are reported through on_change(vmin, vmax) and can be read via .values().
-    """
+    """A double-ended slider with linked min/max entry boxes. Values are reported through on_change(vmin, vmax) and can be read via
+    .values()."""
 
     HANDLE_R = 8          # handle radius
     TRACK_H = 5           # track thickness
     PAD = 14
     CANVAS_H = 42
 
-    def set_track_pads(self, left: int, right: int):
-        """Override the symmetric PAD with per-side values, e.g. to align with a plot's x-axis."""
-        self._left_pad = max(left, self.HANDLE_R + 2)
-        self._right_pad = max(right, self.HANDLE_R + 2)
-        self._redraw()
-
     def __init__(
         self, parent,
         vmin: float, vmax: float,
         start: Optional[tuple[float, float]] = None,
-        log: bool = False,
         fmt: str = "{:.4g}",
         on_change: Optional[Callable[[float, float], None]] = None,
     ):
         super().__init__(parent)
         self._min, self._max = vmin, vmax
-        self._log = log
         self._fmt = fmt
         self._on_change = on_change
         lo, hi = start if start else (vmin, vmax)
         self._pos = [self._to_pos(lo), self._to_pos(hi)]
         self._drag = None
         self._hover = None
-        self._left_pad = self.PAD
-        self._right_pad = self.PAD
 
         self.canvas = tk.Canvas(
             self, height=self.CANVAS_H, highlightthickness=0,
@@ -444,14 +431,10 @@ class RangeSlider(ttk.Frame):
     # value <-> normalized [0, 1] position
     def _to_pos(self, value: float) -> float:
         value = min(max(value, self._min), self._max)
-        if self._log:
-            return (math.log10(value) - math.log10(self._min)) / (math.log10(self._max) - math.log10(self._min))
         return (value - self._min) / (self._max - self._min)
 
     def _to_value(self, pos: float) -> float:
         pos = min(max(pos, 0.0), 1.0)
-        if self._log:
-            return 10 ** (pos*(math.log10(self._max) - math.log10(self._min)) + math.log10(self._min))
         return self._min + pos*(self._max - self._min)
 
     def values(self) -> tuple[float, float]:
@@ -466,11 +449,11 @@ class RangeSlider(ttk.Frame):
 
     def _track_x(self, pos: float) -> float:
         w = self.canvas.winfo_width()
-        return self._left_pad + pos * (w - self._left_pad - self._right_pad)
+        return self.PAD + pos * (w - 2*self.PAD)
 
     def _x_to_pos(self, x: float) -> float:
         w = self.canvas.winfo_width()
-        return (x - self._left_pad) / max(w - self._left_pad - self._right_pad, 1)
+        return (x - self.PAD) / max(w - 2*self.PAD, 1)
 
     def _redraw(self):
         c = self.canvas
@@ -481,17 +464,13 @@ class RangeSlider(ttk.Frame):
         ht = self.TRACK_H
 
         # background track with rounded caps
-        c.create_line(self._left_pad, cy, w - self._right_pad, cy, width=ht, fill=PALETTE["track"], capstyle="round")
+        c.create_line(self.PAD, cy, w - self.PAD, cy, width=ht, fill=PALETTE["track"], capstyle="round")
         # selected span
         x0, x1 = self._track_x(self._pos[0]), self._track_x(self._pos[1])
         c.create_line(x0, cy, x1, cy, width=ht, fill=PALETTE["accent"], capstyle="round")
 
-        # tick marks: decades for log scale, quarters for linear
-        if self._log:
-            d0, d1 = math.ceil(math.log10(self._min)), math.floor(math.log10(self._max))
-            ticks = [10.0**d for d in range(d0, d1 + 1)]
-        else:
-            ticks = [self._min + i*(self._max - self._min)/4 for i in range(5)]
+        # tick marks at the quarters
+        ticks = [self._min + i*(self._max - self._min)/4 for i in range(5)]
         for t in ticks:
             x = self._track_x(self._to_pos(t))
             c.create_text(x, cy + r + 7, text=self._fmt.format(t), font=FONTS["small"], fill=PALETTE["muted"])
@@ -660,12 +639,6 @@ class RigidbodyHighlighter:
         # keep the full-line background tints beneath the foreground token tags
         editor.tag_lower("bracket")
         editor.tag_lower("error_line")
-
-    def set_vocabulary(self, operations, keywords):
-        """Replace the known operations/keywords (e.g. once the backend reports them)."""
-        self.operations = set(operations or ())
-        self.keywords = set(keywords or ())
-        self.highlight()
 
     def set_font_size(self, size: int):
         """Resize the bold tags ("op", "error", the scope colours) to match a new editor font size. The editor's own (untagged) text

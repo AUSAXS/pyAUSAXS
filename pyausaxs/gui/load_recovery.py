@@ -4,6 +4,7 @@
 """The tkinter side of recovering from structure loads the backend refuses: a modal offering the relaxations in core.loads, which holds
 the reasoning behind them."""
 
+import os
 import tkinter as tk
 from tkinter import ttk
 from typing import Optional
@@ -26,7 +27,7 @@ class LoadRecoveryDialog(tk.Toplevel):
 
         body = ttk.Frame(self, padding=14)
         body.pack(fill="both", expand=True)
-        ttk.Label(body, text=path.rsplit("/", 1)[-1], style="Heading.TLabel").pack(anchor="w")
+        ttk.Label(body, text=os.path.basename(path), style="Heading.TLabel").pack(anchor="w")
         ttk.Label(body, text="The backend refused this structure:", style="Muted.TLabel").pack(anchor="w", pady=(6, 4))
 
         # the backend's message verbatim, in the mono/surface treatment used for script text elsewhere — it is the only account of what is
