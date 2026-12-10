@@ -20,6 +20,7 @@ disappear from the list (and the plot) exactly as it will at run time. That mode
 core.structure; this pane draws it and forwards the user's input to it.
 """
 
+import os
 import tkinter as tk
 from tkinter import messagebox, ttk
 from typing import Callable, Optional
@@ -64,7 +65,7 @@ class StructurePane(ttk.Frame):
             backend_settings=load_settings,
         )
         self._on_apply_script = on_apply_script   # apply a confirmed new script, or None
-        self.title = "Structure: " + pdb_path.rsplit("/", 1)[-1].rsplit(".", 1)[0]
+        self.title = "Structure: " + os.path.splitext(os.path.basename(pdb_path))[0]
 
         self._ready_checks: list[tuple[ttk.Button, PlaceholderEntry, Callable]] = []  # action buttons that light up green
         self._row_frames: list[tk.Widget] = []

@@ -432,20 +432,12 @@ class FitterPane(ttk.Frame):
         self.console.append("Drag-and-drop didn't register — please try dropping the file again.\n")
 
     def _autodetect_saxs(self, near_file: str, saxs_field: FileField):
-        """Look for a SAXS data file next to the given input file, like the old GUI did."""
+        """Fill an empty SAXS field with the data file belonging to the given input file, if there is one."""
         if saxs_field.valid:
             return
-        directory = os.path.dirname(os.path.abspath(near_file))
-        try:
-            entries = sorted(os.listdir(directory))
-        except OSError:
-            return
-        if 20 < len(entries):
-            return
-        for entry in entries:
-            if os.path.splitext(entry)[1].lower() in SAXS_EXTENSIONS:
-                saxs_field.set(os.path.join(directory, entry))
-                return
+        candidate = find_companion(near_file, SAXS_EXTENSIONS)
+        if candidate:
+            saxs_field.set(candidate)
 
     def _run_clicked(self):
         if self.runner.running():

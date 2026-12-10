@@ -9,13 +9,12 @@ from typing import Callable, Optional
 
 STRUCTURE_EXTENSIONS = {".pdb", ".ent", ".cif", ".xyz"}
 SAXS_EXTENSIONS      = {".dat", ".rsr", ".xvg"}
-EM_MAP_EXTENSIONS    = {".map", ".ccp4", ".mrc", ".rec"}
 
 # a directory with more entries than this is not searched for a lone companion file (see find_companion)
 _COMPANION_SEARCH_LIMIT = 20
 
 
-def make_validator(extensions: set[str], lib_check: str) -> Callable[[str], bool]:
+def make_validator(lib_check: str) -> Callable[[str], bool]:
     """File validator using the AUSAXS library's Filetypes.<lib_check>."""
     def validate(path: str) -> bool:
         if not os.path.isfile(path):
@@ -25,9 +24,9 @@ def make_validator(extensions: set[str], lib_check: str) -> Callable[[str], bool
     return validate
 
 
-is_structure_file = make_validator(STRUCTURE_EXTENSIONS, "_is_pdb_file")
-is_saxs_file = make_validator(SAXS_EXTENSIONS, "_is_saxs_data_file")
-is_em_map_file = make_validator(EM_MAP_EXTENSIONS, "_is_em_map_file")
+is_structure_file = make_validator("_is_pdb_file")
+is_saxs_file = make_validator("_is_saxs_data_file")
+is_em_map_file = make_validator("_is_em_map_file")
 
 
 def find_companion(path: str, extensions: set[str]) -> Optional[str]:
