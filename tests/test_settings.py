@@ -114,6 +114,7 @@ def test_xray_solvent(default_settings):
 
 
 @pytest.mark.parametrize("hydrogens, keep, implicit", [
+    ("explicit", True, False),
     ("keep", True, False),
     ("Implicit", False, True),
     (ausaxs.Hydrogens.none, False, False),

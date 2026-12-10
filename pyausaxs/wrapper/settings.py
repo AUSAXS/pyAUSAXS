@@ -293,14 +293,14 @@ class settings:
         """
         Settings related to molecule handling. Set them before creating the molecule.
         param throw_on_unknown_atom: Whether to throw an error when an unknown atom type is encountered.
-        param hydrogens: The hydrogens a structure is read with: "keep" those of the file, add "implicit" hydrogens in their place, or "none".
+        param hydrogens: The hydrogens a structure is read with: "explicit" for those of the file ("keep" also works), add "implicit" hydrogens in their place, or "none".
         param exv_table: The excluded volume table to use.
         """
         if throw_on_unknown_atom is not None:
             settings.set("allow_unknown_atoms", _b(not throw_on_unknown_atom))
         if hydrogens is not None:
             hydrogens = Hydrogens.validate(hydrogens)
-            settings.set("keep_hydrogens", _b(hydrogens == Hydrogens.keep))
+            settings.set("keep_hydrogens", _b(hydrogens == Hydrogens.explicit))
             settings.set("implicit_hydrogens", _b(hydrogens == Hydrogens.implicit))
         if implicit_hydrogens is not None:
             warnings.warn(

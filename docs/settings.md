@@ -66,7 +66,7 @@ ausaxs.settings.molecule(throw_on_unknown_atom=None, hydrogens=None, exv_table=N
 | Parameter | Description |
 |-----------|-------------|
 | `throw_on_unknown_atom` | Raise an error on an atom type AUSAXS does not know, instead of continuing. On by default. |
-| `hydrogens` | The hydrogens a structure is read with, as a `Hydrogens` or its name: `"keep"` those of the file, add `"implicit"` hydrogens to the atoms that carry them in place of those of the file (the default), or `"none"`. |
+| `hydrogens` | The hydrogens a structure is read with, as a `Hydrogens` or its name: the `"explicit"` hydrogens of the file (`"keep"` also works), add `"implicit"` hydrogens to the atoms that carry them in place of those of the file (the default), or `"none"`. |
 | `exv_table` | The table of atomic volumes for the excluded volume, as an `ExvTable` or its name: `traube`, `voronoi_implicit_H`, `voronoi_explicit_H`, `minimum_fluctutation_implicit_H` (the default), `minimum_fluctutation_explicit_H` or `vdw`. `"voronoi"` and `"mf"` are short for the implicit-hydrogen versions. |
 
 ### Grid

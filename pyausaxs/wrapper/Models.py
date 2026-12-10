@@ -85,9 +85,13 @@ class Radiation(enum):
 
 class Hydrogens(enum):
     """The hydrogens a structure is read with."""
-    keep = "keep"         # the hydrogens of the structure file
+    explicit = "explicit" # the hydrogens of the structure file
     implicit = "implicit" # implicit hydrogens on the atoms that carry them, in place of those of the file
     none = "none"         # no hydrogens
+
+    @classmethod
+    def _missing_(cls, value):
+        return cls.explicit if value == "keep" else None
 
     @staticmethod
     def validate(hydrogens: Hydrogens | str) -> Hydrogens:
