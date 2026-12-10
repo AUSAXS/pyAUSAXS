@@ -8,6 +8,7 @@ For an introduction, see [scattering from geometric shapes](https://ausaxs.githu
 ausaxs.shape.lattice(inside, extent, spacing=1.0) -> Lattice
 ```
 Fill a shape with the cells of a cubic lattice.
+
 - `inside`: a function `(x, y, z) -> bool`, true inside the shape. It is called once with arrays of coordinates in Å, so it must work on NumPy arrays.
 - `extent`: the half-width in Å of the box to search, one value or one per axis.
 - `spacing`: the lattice spacing in Å.
@@ -63,5 +64,6 @@ Molecules, datasets and fit results are Python handles to objects in the C++ lib
 
 ## The command line
 Installing pyAUSAXS installs the `ausaxs` command, also available as `python -m pyausaxs`. Its tools are described in the [documentation](https://ausaxs.github.io/documentation/). Two of them are part of the Python package:
+
 - `ausaxs gui` starts the [graphical interface](https://ausaxs.github.io/documentation/cli/fit/#graphical-user-interface).
 - `ausaxs setup` chooses which AUSAXS library pyAUSAXS uses: `--relink PATH` for [your own build](https://ausaxs.github.io/getting-started/compiling/#using-your-build-from-python), `--reset` for the bundled one, and `--show` to print the one in use. The `AUSAXS_LIB` environment variable also selects a library.

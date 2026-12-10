@@ -9,6 +9,7 @@ ausaxs.create_molecule(pdb: PDBfile) -> Molecule
 ausaxs.create_molecule(x, y, z, weights) -> Molecule
 ```
 Create a molecule from one of:
+
 - **a structure file**: PDB, mmCIF or XYZ. Water molecules in the file become the hydration shell. Explicit hydrogens are left out, and their scattering added to the atom they are bound to, unless the `keep_hydrogens` [setting](settings.md) is on.
 - **a structure read with [`read_pdb`](data.md#structure-files)**.
 - **four arrays of equal length**: the coordinates in Å and the scattering weight of each point. These points have no atom type, so use them with `debye_raw()`.
