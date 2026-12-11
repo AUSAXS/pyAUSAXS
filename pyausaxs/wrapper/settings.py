@@ -173,7 +173,7 @@ class settings:
     @staticmethod
     def scattering(radiation: Radiation | str = None):
         """
-        Settings related to the probe. Set them before creating the molecule.
+        Settings related to the probe. A change also applies to molecules which already exist.
         param radiation: The probe, "xray" or "neutron". It selects which of the `xray` and `neutron` settings are in effect.
         """
         if radiation is not None:
