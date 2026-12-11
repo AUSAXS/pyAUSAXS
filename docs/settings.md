@@ -1,6 +1,6 @@
 # Settings
 
-`ausaxs.settings` holds the options of every calculation. The settings are global: a change applies to everything calculated after it, in every molecule, until it is changed again or reset. Some, such as the radiation and the hydrogens, are applied when a structure is read, so set them before calling `create_molecule`.
+`ausaxs.settings` holds the options of every calculation. The settings are global: a change applies to everything calculated after it, in every molecule, until it is changed again or reset. Some, such as the hydrogens, are applied when a structure is read, so set them before calling `create_molecule`.
 
 ## Grouped options
 The most common options are set through a few functions. Each parameter is optional, and only the ones you pass are changed.

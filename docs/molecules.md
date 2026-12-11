@@ -14,7 +14,7 @@ Create a molecule from one of:
 - **a structure read with [`read_pdb`](data.md#structure-files)**.
 - **four arrays of equal length**: the coordinates in Å and the scattering weight of each point. These points have no atom type, so use them with `debye_raw()`.
 
-The structure is read with the [settings](settings.md) in effect at that moment, e.g. for the radiation (X-rays or neutrons) and the hydrogens. Change them before creating the molecule.
+The structure is read with the [settings](settings.md) in effect at that moment, e.g. for the hydrogens, so change them before creating the molecule. The radiation (X-rays or neutrons) is the exception: switching it also applies to molecules which already exist.
 
 ## Scattering profiles
 
