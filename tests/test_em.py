@@ -35,7 +35,7 @@ def two_domain_map(tmp_path):
 
 @pytest.fixture(autouse=True)
 def em_settings():
-    ausaxs.settings.em(sample_frequency=1, hydrate=False)
+    ausaxs.settings.em(sample_frequency=1)
     ausaxs.settings.histogram(weighted_bins=True)
 
 
@@ -59,10 +59,10 @@ def test_fit_finds_the_level_of_the_data(two_domain_map, tmp_path):
     assert fit.chi2r() < 1
     assert len(fit.fitted_curve()) == len(fit.data_curve()[0])
 
-    for name in ("evaluated", "smoothed", "minima"):
-        level, chi2r, mass = fit.landscape(name)
-        assert 0 < len(level), name
-        assert np.all(np.diff(level) >= 0), name
-        assert np.all((1.5 <= level) & (level <= 5)), name
-        assert np.all(0 < mass), name
-    assert len(fit.landscape("near_minimum")[0]) == 0
+    for landscape in (fit.landscape, fit.smoothed_landscape, fit.minima):
+        level, chi2r, mass = landscape()
+        assert 0 < len(level), landscape.__name__
+        assert np.all(np.diff(level) >= 0), landscape.__name__
+        assert np.all((1.5 <= level) & (level <= 5)), landscape.__name__
+        assert np.all(0 < mass), landscape.__name__
+    assert len(fit.near_minimum()[0]) == 0

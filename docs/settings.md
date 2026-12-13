@@ -77,13 +77,12 @@ The grid used by the hydration shell and the grid excluded volume model: the wid
 
 ### EM maps
 ```python
-ausaxs.settings.em(sample_frequency=None, hydrate=None)
+ausaxs.settings.em(sample_frequency=None)
 ```
 
 | Parameter | Description |
 |-----------|-------------|
 | `sample_frequency` | Use only every n-th voxel along each axis of an [EM map](em.md). 2 uses one voxel in eight, and is correspondingly faster. |
-| `hydrate` | Whether the dummy structures of EM maps get a hydration shell. On by default. |
 
 ### General
 ```python
