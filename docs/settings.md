@@ -75,6 +75,16 @@ ausaxs.settings.grid(cell_width=None, expansion_factor=None, min_exv_radius=None
 ```
 The grid used by the hydration shell and the grid excluded volume model: the width of its cells in Å, how far it extends beyond the molecule relative to its size, and the minimum radius of each atom in the grid, which sets the size of the grid excluded volume.
 
+### EM maps
+```python
+ausaxs.settings.em(sample_frequency=None, hydrate=None)
+```
+
+| Parameter | Description |
+|-----------|-------------|
+| `sample_frequency` | Use only every n-th voxel along each axis of an [EM map](em.md). 2 uses one voxel in eight, and is correspondingly faster. |
+| `hydrate` | Whether the dummy structures of EM maps get a hydration shell. On by default. |
+
 ### General
 ```python
 ausaxs.settings.general(offline=None, verbose=None, warnings=None, threads=None)

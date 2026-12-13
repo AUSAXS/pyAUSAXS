@@ -314,6 +314,21 @@ class settings:
             settings.set("exv_volume", ExvTable.validate(exv_table).value)
 
     @staticmethod
+    def em(
+        sample_frequency: int = None,
+        hydrate: bool = None,
+    ):
+        """
+        Settings of EM map fitting.
+        param sample_frequency: Use only every n-th voxel along each axis of the map. 2 uses one voxel in eight, and is correspondingly faster.
+        param hydrate: Whether to add a hydration shell to the dummy structures of the map.
+        """
+        if sample_frequency is not None:
+            settings.set("sample_frequency", str(sample_frequency))
+        if hydrate is not None:
+            settings.set("hydrate", _b(hydrate))
+
+    @staticmethod
     def general(
         offline: bool = None,
         verbose: bool = None,

@@ -13,6 +13,7 @@ import pyausaxs as ausaxs
 | `read_data`, `create_datafile` | Read a measured profile, or create one from arrays | [Data and structure files](data.md#datasets) |
 | `read_pdb` | Read the records of a PDB or mmCIF file | [Data and structure files](data.md#structure-files) |
 | `Molecule.fit` | Fit a molecule to data | [Fitting](fitting.md) |
+| `read_em_map` | Read an EM map and fit it to data | [EM maps](em.md) |
 | `manual_fit` | Evaluate the fit model for parameters of your choice | [Fitting](fitting.md#manual-fits) |
 | `settings`, `ExvModel`, `ExvTable`, `Radiation`, `Hydrogens` | Options of all calculations | [Settings](settings.md) |
 | `prepare_rigidbody_refinement`, `Rigidbody` | Run a rigid-body refinement script | [Rigid-body refinement](rigidbody.md) |
