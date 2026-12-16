@@ -1,5 +1,4 @@
 from .AUSAXS import AUSAXS, _check_error_code, _check_array_inputs, _check_similar_length, _as_numpy_f64_arrays, _ptr_to_str_array
-from .Output import _silenced
 from pyausaxs.signatures import register
 import ctypes as ct
 import numpy as np
@@ -97,10 +96,9 @@ class form_factor():
         Types absent from the table are left out. AUSAXS gives them the volume of "OTH".
         """
         volumes = {}
-        with _silenced(): # the backend prints an error for every type absent from the table
-            for type in form_factor.valid_types().tolist():
-                try:
-                    volumes[type] = form_factor.get_current_exv_volume(type)
-                except RuntimeError:
-                    continue
+        for type in form_factor.valid_types().tolist():
+            try:
+                volumes[type] = form_factor.get_current_exv_volume(type)
+            except RuntimeError: # the table has no volume for this type
+                continue
         return volumes
