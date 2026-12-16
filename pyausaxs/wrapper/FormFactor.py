@@ -88,3 +88,17 @@ class form_factor():
         )
         _check_error_code(status, "ff_get_current_exv_volume")
         return volume.value
+
+    @staticmethod
+    def get_current_exv_volumes() -> dict[str, float]:
+        """
+        Get the excluded volume in Å³ of every form factor type in the current excluded volume table.
+        Types absent from the table are left out. AUSAXS gives them the volume of "OTH".
+        """
+        volumes = {}
+        for type in form_factor.valid_types().tolist():
+            try:
+                volumes[type] = form_factor.get_current_exv_volume(type)
+            except RuntimeError: # the table has no volume for this type
+                continue
+        return volumes

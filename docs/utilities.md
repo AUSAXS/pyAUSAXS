@@ -32,6 +32,7 @@ A homogeneous body made of lattice cells, each with a Gaussian form factor. `cel
 | `form_factor.valid_types()` | The names of the form factor types, e.g. `"C"`, `"CH2"`, `"OH"`. |
 | `form_factor.get_five_gaussian_coefficients(type)` | `(a, b, c)`: the coefficients of the five-Gaussian approximation of the form factor of `type`, with `a` and `b` arrays of five values. |
 | `form_factor.get_current_exv_volume(type)` | The excluded volume of `type` in Å³, from the current excluded volume table. |
+| `form_factor.get_current_exv_volumes()` | The same for every type in the table, as a `dict`. The current table follows the `exv_table` and `hydrogens` [settings](settings.md#molecules). AUSAXS gives types absent from it the volume of `"OTH"`. |
 
 ## The exact Debye sum
 ```python
