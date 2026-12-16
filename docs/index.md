@@ -20,6 +20,7 @@ import pyausaxs as ausaxs
 | `form_factor` | Look up atomic form factors and volumes | [Utilities](utilities.md#form-factors) |
 | `unoptimized` | The exact Debye sum, for testing | [Utilities](utilities.md#the-exact-debye-sum) |
 | `sasview` | The plain Debye sum on raw arrays | [Utilities](utilities.md#plain-debye-sum-on-arrays) |
+| `shape2sas` | The distance histogram of raw arrays, and its Debye transform | [Utilities](utilities.md#distance-histogram-of-weighted-points) |
 | `set_output_callback`, `reset_output_callback` | Redirect the messages of AUSAXS | [Utilities](utilities.md#output-messages) |
 | `advanced` | Manage the lifetime of the underlying C++ objects | [Utilities](utilities.md#object-lifetime) |
 

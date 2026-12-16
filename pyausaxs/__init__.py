@@ -10,10 +10,11 @@ from .wrapper.Models import ExvModel, ExvTable, Radiation, Hydrogens
 from .wrapper.FormFactor import form_factor
 from .wrapper.settings import settings
 from .wrapper.sasview import sasview
+from .wrapper.shape2sas import shape2sas
 from .wrapper.Output import set_output_callback, reset_output_callback
 
 __all__ = [
-    "read_pdb", "read_data", "create_datafile", "create_molecule", "sasview", "settings", "manual_fit",
+    "read_pdb", "read_data", "create_datafile", "create_molecule", "sasview", "shape2sas", "settings", "manual_fit",
     "prepare_rigidbody_refinement", "ExvModel", "ExvTable", "Radiation", "Hydrogens", "unoptimized", "shape", "advanced", "form_factor", "Rigidbody",
     "set_output_callback", "reset_output_callback"
 ]

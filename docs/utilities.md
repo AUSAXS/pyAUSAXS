@@ -45,6 +45,13 @@ ausaxs.sasview.debye_no_ff(q, x, y, z, weights) -> I
 ```
 The plain Debye sum of weighted point scatterers at the given q values, from coordinate arrays, without creating a molecule. No form factors or excluded volume are used.
 
+## Distance histogram of weighted points
+```python
+ausaxs.shape2sas.distance_histogram(x, y, z, weights) -> (bins, counts)
+ausaxs.shape2sas.debye_transform(q, bins, counts) -> I
+```
+`distance_histogram` sums the weight products of every pair of points, counting each pair once and leaving out the self-correlations, in equidistant bins. `debye_transform` evaluates the Debye sum of such a histogram at the given q values, also after it has been modified, e.g. smeared for polydispersity. No form factors or excluded volume are used.
+
 ## Output messages
 | Function | Description |
 |----------|-------------|
