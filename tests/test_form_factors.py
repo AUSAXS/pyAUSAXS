@@ -1,7 +1,7 @@
 import pytest
 import numpy as np
 
-from pyausaxs import form_factor, settings
+from pyausaxs import form_factor, reset_output_callback, set_output_callback, settings
 
 def test_valid_types():
     types = form_factor.valid_types()
@@ -25,7 +25,24 @@ def test_get_current_exv_volumes():
     settings.molecule(exv_table="voronoi")
     voronoi = form_factor.get_current_exv_volumes()
     assert "OTH" in voronoi
+    assert "HOH" not in voronoi
     assert all(volume == form_factor.get_current_exv_volume(type) for type, volume in voronoi.items())
 
     settings.molecule(exv_table="mf")
     assert form_factor.get_current_exv_volumes()["CH2"] != voronoi["CH2"]
+
+def test_get_current_exv_volumes_is_silent(capfd):
+    messages = []
+    set_output_callback(messages.append)
+    try:
+        form_factor.get_current_exv_volumes()
+        assert not messages
+        assert capfd.readouterr() == ("", "")
+
+        # both the callback and stderr work again afterwards
+        with pytest.raises(RuntimeError):
+            form_factor.get_current_exv_volume("HOH")
+        assert len(messages) == 1
+        assert "HOH" in capfd.readouterr().err
+    finally:
+        reset_output_callback()

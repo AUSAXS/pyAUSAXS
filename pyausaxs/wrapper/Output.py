@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 # Author: Kristian Lytje
 
+from contextlib import contextmanager
+import os
+
 from pyausaxs.integration import OutputCallback
 from pyausaxs.signatures import register
 from .AUSAXS import AUSAXS
@@ -28,3 +31,32 @@ def reset_output_callback() -> None:
     global _active_cb
     AUSAXS.lib().functions.reset_output_callback()
     _active_cb = None
+
+
+@contextmanager
+def _silenced():
+    """Discard everything the backend prints, including its error messages. An active output callback is restored afterwards."""
+    global _active_cb
+    previous_cb = _active_cb
+    set_output_callback(lambda _: None)
+
+    # the callback only receives stdout, but errors are also written to stderr
+    try:
+        stderr = os.dup(2)
+    except OSError: # no stderr, e.g. in a windowed application
+        stderr = None
+    try:
+        if stderr is not None:
+            devnull = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(devnull, 2)
+            os.close(devnull)
+        yield
+    finally:
+        if stderr is not None:
+            os.dup2(stderr, 2)
+            os.close(stderr)
+        if previous_cb is None:
+            reset_output_callback()
+        else:
+            AUSAXS.lib().functions.set_output_callback(previous_cb)
+            _active_cb = previous_cb
