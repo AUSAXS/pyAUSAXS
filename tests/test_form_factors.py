@@ -1,7 +1,7 @@
 import pytest
 import numpy as np
 
-from pyausaxs import form_factor
+from pyausaxs import form_factor, settings
 
 def test_valid_types():
     types = form_factor.valid_types()
@@ -20,3 +20,12 @@ def test_get_current_exv_volume():
     volume = form_factor.get_current_exv_volume("C")
     assert isinstance(volume, float), "Excluded volume should be a float"
     assert volume > 0, "Excluded volume should be positive"
+
+def test_get_current_exv_volumes():
+    settings.molecule(exv_table="voronoi")
+    voronoi = form_factor.get_current_exv_volumes()
+    assert "OTH" in voronoi
+    assert all(volume == form_factor.get_current_exv_volume(type) for type, volume in voronoi.items())
+
+    settings.molecule(exv_table="mf")
+    assert form_factor.get_current_exv_volumes()["CH2"] != voronoi["CH2"]

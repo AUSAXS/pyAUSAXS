@@ -1,4 +1,4 @@
-from .AUSAXS import AUSAXS, _check_error_code, _check_array_inputs, _check_similar_length, _as_numpy_f64_arrays, _ptr_to_str_array
+from .AUSAXS import AUSAXS, _check_error_code, _check_array_inputs, _check_similar_length, _as_numpy_f64_arrays, _ptr_to_array, _ptr_to_str_array
 from pyausaxs.signatures import register
 import ctypes as ct
 import numpy as np
@@ -29,6 +29,15 @@ register({
             ct.POINTER(ct.c_int)     # status (0 = success)
         ],
         None
+    ),
+    "ff_get_current_exv_volumes": (
+        [
+            ct.POINTER(ct.POINTER(ct.c_char_p)), # types (output)
+            ct.POINTER(ct.POINTER(ct.c_double)), # volumes (output)
+            ct.POINTER(ct.c_int),                # n_types (output)
+            ct.POINTER(ct.c_int)                 # status (0 = success)
+        ],
+        ct.c_int                                 # return data id
     ),
 })
 
@@ -88,3 +97,26 @@ class form_factor():
         )
         _check_error_code(status, "ff_get_current_exv_volume")
         return volume.value
+
+    @staticmethod
+    def get_current_exv_volumes() -> dict[str, float]:
+        """
+        Get the excluded volume in Å³ of every form factor type in the current excluded volume table.
+        Types absent from the table are left out. AUSAXS gives them the volume of "OTH".
+        """
+        ausaxs = AUSAXS()
+        types_ptr = ct.POINTER(ct.c_char_p)()
+        volumes_ptr = ct.POINTER(ct.c_double)()
+        n_types = ct.c_int()
+        status = ct.c_int()
+        obj_id = ausaxs.lib().functions.ff_get_current_exv_volumes(
+            ct.byref(types_ptr),
+            ct.byref(volumes_ptr),
+            ct.byref(n_types),
+            ct.byref(status)
+        )
+        _check_error_code(status, "ff_get_current_exv_volumes")
+        types = _ptr_to_str_array(types_ptr, n_types.value)
+        volumes = _ptr_to_array(volumes_ptr, n_types.value)
+        ausaxs.deallocate(obj_id)
+        return dict(zip(types.tolist(), volumes.tolist()))
