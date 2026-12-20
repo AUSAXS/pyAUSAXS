@@ -159,7 +159,8 @@ class Rigidbody(BackendObject):
             is_ca       : (N,) bool  — whether the atom is a Cα
             constraints : (M, 3) int — one row per constraint, [atom_index_1, atom_index_2, type]
                           with type 0=backbone, 1=centre-of-mass, 2=attractor, 3=repulsor.
-                          The atom indices point into the rows of `coords` (copy 0 of each body)."""
+                          The atom indices point into the rows of `coords`: copy 0 of the body, or the
+                          replica's copy when the constraint names one (e.g. "b1s1r2")."""
         ausaxs = AUSAXS()
         x = ct.POINTER(ct.c_double)()
         y = ct.POINTER(ct.c_double)()

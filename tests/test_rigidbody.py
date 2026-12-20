@@ -23,3 +23,13 @@ def test_rigidbody_live_structure_repeated_polls():
         coords, version = Rigidbody.live_structure()
         assert isinstance(version, int)
         assert coords is None or (coords.ndim == 2 and coords.shape[1] == 3)
+
+def test_rigidbody_preview_constraint_onto_replica():
+    # a constraint naming a symmetry replica is measured on that replica, so its preview endpoint must sit in the replica's copy
+    script = "load {\n pdb tests/files/2epe.pdb\n saxs tests/files/2epe.dat\n}\nsymmetry c3\nconstrain {\n body1 b1s1r2\n body2 b1\n type cm\n}\n"
+    data = Rigidbody(script).preview_structure()
+    assert len(data["constraints"]) == 1
+    i1, i2, ctype = data["constraints"][0]
+    assert ctype == 1
+    assert data["copy"][i1] == 2 and data["copy"][i2] == 0, "Endpoints should be on replica 2 and on the original"
+    assert i1 - i2 == 2*len(data["coords"])//3, "Both endpoints should be the same representative atom"
