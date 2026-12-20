@@ -483,7 +483,7 @@ def draw_structure(ax, data: dict, split_residues: list[int], *,
 
     # active constraints, all in black: a dashed tether for backbone (0) / centre-of-mass (1) constraints (told apart by length — CM ones
     # span much further), and a solid line with directional arrowheads for attractors (2, pointing inward) and repulsors (3, outward). 
-    # indices reference copy 0, so they map straight onto the rows of `coords`.
+    # indices map straight onto the rows of `coords` (copy 0, or the named replica's copy).
     constraints = data.get("constraints") if show_constraints else None
     if constraints is not None and len(constraints):
         n = len(coords)
