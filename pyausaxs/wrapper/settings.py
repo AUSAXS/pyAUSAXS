@@ -1,5 +1,6 @@
 from .AUSAXS import AUSAXS, _check_error_code, _ptr_to_array
 from .Models import ExvModel, ExvTable, WaterModel, WeightedBins, Radiation, Hydrogens
+from enum import Enum as enum
 from pyausaxs.signatures import register
 import ctypes as ct
 import numpy as np
@@ -68,8 +69,12 @@ def _type_cast(value: str, type: str):
         case "vector-string": return value.split()
         case _: raise ValueError(f"Unknown setting type: {type}")
 
-def _b(val: bool) -> str:
-    return "1" if val else "0"
+def _encode(val: Any) -> str:
+    """Encode a setting value as the backend reads it; the inverse of `_type_cast`."""
+    if isinstance(val, str): return val
+    if isinstance(val, enum): return str(val.value)
+    if isinstance(val, (list, tuple, np.ndarray)): return " ".join(_encode(v) for v in val)
+    return str(val)
 
 # settings removed from the backend; kept here for a deprecation period so old scripts keep running. name -> reason
 _deprecated_settings = {
@@ -108,15 +113,15 @@ class settings:
         return _type_cast(value_str, type_str)
 
     @staticmethod
-    def set(name: str, val: str):
-        """Set a setting by name and string value."""
+    def set(name: str, val: Any):
+        """Set a setting by name, to a value of the type `get` returns or to its string form."""
         if name in _deprecated_settings:
             _warn_deprecated(name)
             return
         ausaxs = AUSAXS()
         status = ct.c_int()
         name_ptr = ct.c_char_p(name.encode('utf-8'))
-        value_ptr = ct.c_char_p(val.encode('utf-8'))
+        value_ptr = ct.c_char_p(_encode(val).encode('utf-8'))
         ausaxs.lib().functions.set_setting(
             name_ptr,
             value_ptr,
@@ -186,7 +191,7 @@ class settings:
         param solvent_density: The electron density of the bulk solvent in e/Å³.
         """
         if solvent_density is not None:
-            settings.set("xray_solvent_density", str(solvent_density))
+            settings.set("xray_solvent_density", solvent_density)
 
     @staticmethod
     def neutron(
@@ -203,11 +208,11 @@ class settings:
         if solvent_density is not None and d2o_fraction is not None:
             raise TypeError("pass either solvent_density or d2o_fraction, not both")
         if solvent_density is not None:
-            settings.set("neutron_solvent_density", str(solvent_density))
+            settings.set("neutron_solvent_density", solvent_density)
         if d2o_fraction is not None:
-            settings.set("neutron_d2o_fraction", str(d2o_fraction))
+            settings.set("neutron_d2o_fraction", d2o_fraction)
         if exchange_efficiency is not None:
-            settings.set("neutron_exchange_efficiency", str(exchange_efficiency))
+            settings.set("neutron_exchange_efficiency", exchange_efficiency)
 
     @staticmethod
     def exv(exv_model: ExvModel | str = ExvModel.simple):
@@ -227,11 +232,11 @@ class settings:
         param fit_solvent_density: Whether to fit the solvent density contrast.
         """
         if fit_hydration is not None:
-            settings.set("hydration", _b(fit_hydration))
+            settings.set("hydration", fit_hydration)
         if fit_excluded_volume is not None:
-            settings.set("excluded_volume", _b(fit_excluded_volume))
+            settings.set("excluded_volume", fit_excluded_volume)
         if fit_solvent_density is not None:
-            settings.set("solvent_density", _b(fit_solvent_density))
+            settings.set("solvent_density", fit_solvent_density)
 
     @staticmethod
     def grid(
@@ -246,11 +251,11 @@ class settings:
         param min_exv_radius: Minimum radius for expanding every atom in the grid. This directly affects the size of the excluded volume. 
         """
         if cell_width is not None:
-            settings.set("width", str(cell_width))
+            settings.set("width", cell_width)
         if expansion_factor is not None:
-            settings.set("scaling", str(expansion_factor))
+            settings.set("scaling", expansion_factor)
         if min_exv_radius is not None:
-            settings.set("rvol", str(min_exv_radius))
+            settings.set("rvol", min_exv_radius)
 
     @staticmethod
     def histogram(
@@ -270,15 +275,15 @@ class settings:
         param bin_width: Width of each histogram bin.
         """
         if qmin is not None:
-            settings.set("qmin", str(qmin))
+            settings.set("qmin", qmin)
         if qmax is not None:
-            settings.set("qmax", str(qmax))
+            settings.set("qmax", qmax)
         if unit is not None:
             settings.set("unit", unit.lower())
         if weighted_bins is not None:
-            settings.set("weighted_bins", _b(weighted_bins))
+            settings.set("weighted_bins", weighted_bins)
         if bin_width is not None:
-            settings.set("bin_width", str(bin_width))
+            settings.set("bin_width", bin_width)
         if bin_count is not None:
             _warn_deprecated("bin_count")
 
@@ -297,17 +302,17 @@ class settings:
         param exv_table: The excluded volume table to use.
         """
         if throw_on_unknown_atom is not None:
-            settings.set("allow_unknown_atoms", _b(not throw_on_unknown_atom))
+            settings.set("allow_unknown_atoms", not throw_on_unknown_atom)
         if hydrogens is not None:
             hydrogens = Hydrogens.validate(hydrogens)
-            settings.set("keep_hydrogens", _b(hydrogens == Hydrogens.explicit))
-            settings.set("implicit_hydrogens", _b(hydrogens == Hydrogens.implicit))
+            settings.set("keep_hydrogens", hydrogens == Hydrogens.explicit)
+            settings.set("implicit_hydrogens", hydrogens == Hydrogens.implicit)
         if implicit_hydrogens is not None:
             warnings.warn(
                 'the "implicit_hydrogens" parameter is deprecated: use hydrogens="implicit" or hydrogens="none" instead. It will be removed in a future release.',
                 DeprecationWarning, stacklevel=2
             )
-            settings.set("implicit_hydrogens", _b(implicit_hydrogens))
+            settings.set("implicit_hydrogens", implicit_hydrogens)
         if use_occupancy is not None:
             _warn_deprecated("use_occupancy")
         if exv_table is not None:
@@ -328,13 +333,13 @@ class settings:
         param threads: Number of threads to use for calculations.
         """
         if offline is not None:
-            settings.set("offline", _b(offline))
+            settings.set("offline", offline)
         if verbose is not None:
-            settings.set("verbose", _b(verbose))
+            settings.set("verbose", verbose)
         if warnings is not None:
-            settings.set("warnings", _b(warnings))
+            settings.set("warnings", warnings)
         if threads is not None:
-            settings.set("threads", str(threads))
+            settings.set("threads", threads)
 
 def _current_probe() -> dict[str, Any]:
     """The probe and solvent of the current settings."""
