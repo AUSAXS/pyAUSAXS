@@ -59,6 +59,13 @@ def test_settings_persistence():
     assert ausaxs.settings.get("threads") == 8
 
 
+def test_set_takes_what_get_returns():
+    import numpy as np
+    for name, value in [("qmax", np.float64(0.4)), ("threads", 2), ("verbose", False), ("weighted_bins", ausaxs.settings.get("weighted_bins"))]:
+        ausaxs.settings.set(name, value)
+        assert ausaxs.settings.get(name) == value
+
+
 def test_cache_dir_matches_backend():
     from pyausaxs.architecture import get_cache_dir
     backend = Path(ausaxs.settings.get("cache"))
