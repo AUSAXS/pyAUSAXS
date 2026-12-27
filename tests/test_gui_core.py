@@ -227,6 +227,13 @@ def test_plain_click_selects_and_deselects():
     assert model.highlighted == set()
 
 
+def test_a_rejected_constraint_reports_the_reason(monkeypatch):
+    model = model_with_bodies(1, 1)
+    monkeypatch.setattr(model, "rebuild", lambda elements=None: (False, "unknown body"))
+    result = model.apply_add_constraint("b1 b9 cm")
+    assert not result.ok and result.message.endswith(": unknown body")
+
+
 def test_ctrl_click_adds_and_shift_click_selects_a_range():
     model = model_with_bodies(1, 1, 1, 1)
     model.toggle_highlight(0, None)
