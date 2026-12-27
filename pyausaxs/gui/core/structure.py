@@ -174,23 +174,23 @@ class StructureModel:
     def _try(self, candidate: list[str], success: str, failure: str) -> ActionResult:
         ok, msg = self.rebuild(candidate)
         if not ok:
-            return ActionResult(False, failure.format(msg=msg))
+            return ActionResult(False, f"{failure}: {msg}")
         self._set_elements(candidate)
         return ActionResult(True, success, rebuilt=True)
 
     def apply_element(self, element: str) -> ActionResult:
         """Stage `element` after the others, if the backend accepts the result."""
-        return self._try(self.elements + [element], f"Applied: {element}", f"Rejected “{element}”: {{msg}}")
+        return self._try(self.elements + [element], f"Applied: {element}", f"Rejected “{element}”")
 
     def replace_element(self, i: int, element: str) -> ActionResult:
         """Swap the staged element at `i` for `element`, keeping its position in the order. Used to extend an existing `split` rather than
         stage a second one against a fragment the backend would refuse to split."""
         candidate = self.elements[:i] + [element] + self.elements[i + 1:]
-        return self._try(candidate, f"Extended: {element}", f"Rejected “{element}”: {{msg}}")
+        return self._try(candidate, f"Extended: {element}", f"Rejected “{element}”")
 
     def remove_element(self, i: int) -> ActionResult:
         candidate = self.elements[:i] + self.elements[i + 1:]
-        return self._try(candidate, "Removed an element.", "Could not remove: {msg}")
+        return self._try(candidate, "Removed an element.", "Could not remove")
 
     # ----- send to script -----------------------------------------------------
     def send_script(self) -> Optional[tuple[str, str]]:
